@@ -33,10 +33,10 @@ Push auf `main` → GitHub: build → `npm run check` → PHP-Lint → Formular-
 Lokal vor dem Push: `npm test` (build + check).
 
 **Einrichtung (einmalig):**
-- [ ] Sicherung `public_html` als ZIP + Inhalt der alten `.htaccess` prüfen
-- [ ] cPanel → FTP Accounts: `deploy@kufsteiner.rs`, Verzeichnis `public_html`
-- [ ] GitHub Secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`
-- [ ] Commit + Push → Actions-Tab beobachten
+- [x] Sicherung `public_html` als ZIP + cPanel-PHP-Block in `.htaccess` übernommen
+- [x] cPanel → FTP Accounts: `deploy@kufsteiner.rs`, Verzeichnis `public_html`
+- [x] GitHub Secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`
+- [x] Commit + Push → Actions grün, **live seit 16.12.2026**
 - [ ] Danach: in cPanel › Git Version Control das alte Repo in `public_html` **nie mehr „Update from Remote"** (am besten aus der Liste entfernen)
 
 ---
@@ -82,14 +82,20 @@ Lokal vor dem Push: `npm test` (build + check).
 
 ## Offen – Go-Live
 
-- [ ] cPanel → MultiPHP Manager: PHP **8.x** für kufsteiner.rs
-- [ ] cPanel → Email Deliverability: **SPF + DKIM** grün (sonst landen Mails im Spam)
-- [ ] `.cpanel.yml` Benutzername eintragen, deployen
-- [ ] Testanfrage live in allen 3 Sprachen → kommt Mail an? Bestätigung beim Kunden?
-- [ ] Google Search Console: neue Sitemap einreichen, alte URLs → Weiterleitungen prüfen
-- [ ] Rich-Results-Test (search.google.com/test/rich-results) für Start-, Leistungs-, FAQ-Seite
-- [ ] Lighthouse auf Live-Server
-- [ ] Danach: alte Dateien im Repo löschen (`*.html` im Root, `de/`, `en/`, `css/`, `js/`) – `img/` bleibt (Quelle)
+> ⚠️ Live-Server nie mit vielen curl-Anfragen testen – SkyHosting-Firewall sperrt sonst die eigene IP. Lieber im Browser oder mit PageSpeed Insights.
+
+
+- [x] PHP 8.4 aktiv
+- [x] Email Deliverability: SPF, DKIM, DMARC, PTR gültig
+- [x] Testanfrage live: Mail an info@ ✓, Bestätigung an Kunden ✓
+- [x] Weiterleitungen alt → neu + 404-Seite im Browser geprüft
+- [x] Google Search Console (Domain-Property): `https://kufsteiner.rs/sitemap.xml` eingereicht → Erfolgreich (alte www-Sitemap entfernen)
+- [x] Rich-Results-Test FAQ-Seite: 3 gültige Elemente (Navigationspfade, Lokales Unternehmen, Unternehmen), 0 Fehler
+- [x] PageSpeed live (Mobil, 16.12.2026): 100 / 100 / 100 / 100, LCP 1,2 s
+- [x] Alte Repo-Verbindung in cPanel → Git Version Control entfernt, `.git` in public_html gelöscht
+- [x] Alte Dateien im Repo gelöscht (Root-HTML, de/, en/, css/, js/, robots.txt, sitemap.xml)
+- [ ] Optional: alte Ordner `css/` und `js/` auf dem Server (public_html) im Dateimanager löschen
+- [ ] Optional: Leistungs-Karten-Bilder kleiner ausliefern (PageSpeed-Hinweis ~46 KB)
 - [ ] Formspree-Formular deaktivieren (wird nicht mehr benutzt)
 
 ## Danach (Wachstum)
