@@ -94,7 +94,7 @@ Lokal vor dem Push: `npm test` (build + check).
 - [x] PageSpeed live (Mobil, 16.12.2026): 100 / 100 / 100 / 100, LCP 1,2 s
 - [x] Alte Repo-Verbindung in cPanel → Git Version Control entfernt, `.git` in public_html gelöscht
 - [x] Alte Dateien im Repo gelöscht (Root-HTML, de/, en/, css/, js/, robots.txt, sitemap.xml)
-- [ ] Optional: alte Ordner `css/` und `js/` auf dem Server (public_html) im Dateimanager löschen
+- [x] Alte Dateien auf dem Server gelöscht (css/, js/, img/, alte *.html im Root + de/ + en/) – Weiterleitungen laufen weiter über .htaccess
 - [ ] Optional: Leistungs-Karten-Bilder kleiner ausliefern (PageSpeed-Hinweis ~46 KB)
 - [ ] Formspree-Formular deaktivieren (wird nicht mehr benutzt)
 
