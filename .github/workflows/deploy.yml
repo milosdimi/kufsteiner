@@ -1,0 +1,100 @@
+# Automatisches Deployment: bei jedem Push auf main wird kufsteiner.rs getestet, gebaut und per FTPS
+# nach /home/kufstein/public_html hochgeladen (FTP-Account deploy@kufsteiner.rs zeigt genau dorthin).
+# Hochgeladen werden nur geänderte Dateien. Schlägt ein Test fehl, wird NICHTS hochgeladen –
+# die alte Version bleibt online.
+#
+# Benötigte Secrets (GitHub › Settings › Secrets and variables › Actions):
+#   FTP_SERVER    – FTP-Server (cPanel › FTP Accounts › Configure FTP Client › FTP Server)
+#   FTP_USERNAME  – deploy@kufsteiner.rs
+#   FTP_PASSWORD  – Passwort des FTP-Accounts
+
+name: Deployment kufsteiner.rs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  test-build:
+    name: Test & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Bauen
+        run: npm run build
+
+      - name: Prüfen (Links, SEO, Schema, Platzhalter)
+        run: npm run check
+
+      - name: PHP-Syntax mailer.php
+        run: php -l dist/mailer.php
+
+      - name: Formular-Test im Browser (E2E)
+        run: |
+          php -S localhost:8080 -t dist build/router.php > /tmp/php.log 2>&1 &
+          sleep 2
+          CHROME_PATH=$(which google-chrome || which chromium) node build/test-form.mjs /tmp
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          include-hidden-files: true
+          retention-days: 7
+
+  deploy:
+    name: Upload (FTPS)
+    needs: test-build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+    steps:
+      - name: Secrets prüfen
+        run: |
+          for v in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::Secret $v fehlt"; exit 1; fi
+          done
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Hochladen (FTPS)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          server-dir: ./
+          exclude: |
+            **/.well-known/**
+            **/.git*
+            **/.git*/**
+            **/cgi-bin/**

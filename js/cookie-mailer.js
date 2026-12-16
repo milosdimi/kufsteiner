@@ -1,81 +1,89 @@
-// Cookie-Banner-Logik
+// Cookie-Banner
 document.addEventListener('DOMContentLoaded', () => {
     const cookieBanner = document.getElementById('cookie-banner');
     const acceptCookies = document.getElementById('accept-cookies');
     const rejectCookies = document.getElementById('reject-cookies');
+    if (!cookieBanner || !acceptCookies || !rejectCookies) return;
 
-    // Prüfe, ob die Elemente gefunden wurden (Debugging)
-    if (!cookieBanner || !acceptCookies || !rejectCookies) {
-        console.error('Ein oder mehrere Cookie-Banner-Elemente nicht gefunden:', {
-            cookieBanner, acceptCookies, rejectCookies
-        });
-        return;
-    }
-
-    console.log('Cookie-Banner-Elemente erfolgreich geladen, cookieConsent:', localStorage.getItem('cookieConsent'));
-
-    // Prüfe, ob der Nutzer schon eine Entscheidung getroffen hat
-    const consent = localStorage.getItem('cookieConsent');
-    if (consent === null) {
+    if (localStorage.getItem('cookieConsent') === null) {
         cookieBanner.style.display = 'flex';
     } else {
-        cookieBanner.classList.add('d-none'); // Verstecke den Banner, wenn bereits entschieden
+        cookieBanner.classList.add('d-none');
     }
 
-    // Event-Listener für Akzeptieren
-    const acceptHandler = () => {
-        localStorage.setItem('cookieConsent', 'accepted');
+    const decide = (value) => () => {
+        localStorage.setItem('cookieConsent', value);
         cookieBanner.classList.add('d-none');
-        console.log('Cookies akzeptiert, Display-Wert nach Klick:', window.getComputedStyle(cookieBanner).display);
     };
+    acceptCookies.addEventListener('click', decide('accepted'));
+    rejectCookies.addEventListener('click', decide('rejected'));
 
-    // Event-Listener für Ablehnen
-    const rejectHandler = () => {
-        localStorage.setItem('cookieConsent', 'rejected');
-        cookieBanner.classList.add('d-none');
-        console.log('Cookies abgelehnt, Display-Wert nach Klick:', window.getComputedStyle(cookieBanner).display);
-    };
-
-    // Entferne bestehende Event-Listener, um Duplikation zu vermeiden
-    acceptCookies.removeEventListener('click', acceptHandler);
-    rejectCookies.removeEventListener('click', rejectHandler);
-
-    // Füge Event-Listener hinzu
-    acceptCookies.addEventListener('click', acceptHandler);
-    rejectCookies.addEventListener('click', rejectHandler);
+    // Honeypot + Startzeit in jedes Formular einbauen
+    document.querySelectorAll('form[onsubmit*="sendMail"]').forEach((form) => {
+        const hp = document.createElement('input');
+        hp.type = 'text';
+        hp.name = '_gotcha';
+        hp.tabIndex = -1;
+        hp.autocomplete = 'off';
+        hp.setAttribute('aria-hidden', 'true');
+        hp.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0;';
+        form.appendChild(hp);
+        form.dataset.started = Date.now();
+    });
 });
+
+// Texte je nach Sprache
+const MAIL_TEXT = {
+    sr: { error: 'Došlo je do greške. Pokušajte ponovo ili nas pozovite: +381 66 269 269.', empty: 'Molimo popunite ime i e-mail.' },
+    de: { error: 'Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder rufen Sie uns an: +381 66 269 269.', empty: 'Bitte Name und E-Mail ausfüllen.' },
+    en: { error: 'Something went wrong. Please try again or call us: +381 66 269 269.', empty: 'Please fill in your name and email.' },
+};
 
 // Kontaktformular
 function sendMail(event) {
     event.preventDefault();
-
-    // Formular-Daten sammeln
     const form = event.target;
+    const lang = (document.documentElement.lang || 'sr').slice(0, 2);
+    const t = MAIL_TEXT[lang] || MAIL_TEXT.sr;
+
+    // Fehler-Box suchen oder anlegen (fehlte auf einigen Seiten → Absturz)
+    let errorBox = form.querySelector('.form-error');
+    if (!errorBox) {
+        errorBox = document.createElement('div');
+        errorBox.className = 'form-error text-danger mt-3';
+        errorBox.setAttribute('role', 'alert');
+        form.appendChild(errorBox);
+    }
+    const showError = (msg) => { errorBox.textContent = msg; errorBox.style.display = 'block'; };
+    errorBox.style.display = 'none';
+
     const data = new FormData(form);
 
-    // Fehlermeldung zurücksetzen
-    const errorMessageDiv = document.getElementById("error-message");
-    errorMessageDiv.style.display = "none";
-    errorMessageDiv.textContent = "";
+    // Bot-Schutz: Honeypot gefüllt oder in < 3 Sekunden abgeschickt
+    if (data.get('_gotcha') || Date.now() - Number(form.dataset.started || 0) < 3000) return;
 
-    // Senden an Formspree
-    fetch("https://formspree.io/f/mldbkaoo", {
-        method: "POST",
+    // Leere Anfragen verhindern
+    const name = String(data.get('name') || '').trim();
+    const email = String(data.get('email') || '').trim();
+    if (!name || !email) { showError(t.empty); return; }
+
+    data.append('_language', lang);
+    data.append('_page', location.pathname);
+
+    const button = form.querySelector('[type="submit"]');
+    if (button) button.disabled = true;
+
+    fetch('https://formspree.io/f/mldbkaoo', {
+        method: 'POST',
         body: data,
-        headers: {
-            Accept: "application/json",
-        },
+        headers: { Accept: 'application/json' },
     })
         .then((response) => {
-            if (response.ok) {
-                window.location.href = "./send_mail.html";
-            } else {
-                throw new Error("Fehler beim Senden.");
-            }
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            window.location.href = './send_mail.html';
         })
-        .catch((error) => {
-            console.error("Fehler beim Senden der E-Mail:", error);
-            errorMessageDiv.textContent = "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.";
-            errorMessageDiv.style.display = "block";
+        .catch(() => {
+            showError(t.error);
+            if (button) button.disabled = false;
         });
 }

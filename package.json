@@ -1,0 +1,25 @@
+{
+  "name": "kufsteiner-rs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build/build.mjs",
+    "images": "node build/images.mjs",
+    "logo": "node build/logo.mjs",
+    "serve": "php -S localhost:8080 -t dist build/router.php",
+    "dev": "npm run build && npm run serve",
+    "check": "node build/check.mjs",
+    "test:e2e": "node build/test-form.mjs",
+    "test": "npm run build && npm run check"
+  },
+  "devDependencies": {
+    "@fontsource/outfit": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "lightningcss": "^1.33.0",
+    "lucide-static": "^1.93.0",
+    "opentype.js": "^2.0.2",
+    "puppeteer-core": "^26.2.0",
+    "sharp": "^0.35.6",
+    "simple-icons": "^16.41.0"
+  }
+}
