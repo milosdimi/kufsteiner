@@ -57,15 +57,17 @@ if ('IntersectionObserver' in window && !reduceMotion) {
 }
 
 // ---------------------------------------------------------------------------
-// Video im Band: erst laden, wenn sichtbar (und nicht bei Datensparmodus)
+// Video im Band: erst laden, wenn sichtbar (nicht bei Datensparmodus / reduzierter Bewegung).
+// Handy (< 700 px) bekommt eine kleine Hochformat-Version (*-sm, ~300 KB).
 // ---------------------------------------------------------------------------
 const vband = $('[data-video]');
 const saveData = navigator.connection && navigator.connection.saveData;
-if (vband && !reduceMotion && !saveData && 'IntersectionObserver' in window && matchMedia('(min-width: 700px)').matches) {
+if (vband && !reduceMotion && !saveData && 'IntersectionObserver' in window) {
+  const small = !matchMedia('(min-width: 700px)').matches;
   const vio = new IntersectionObserver(([en]) => {
     if (!en.isIntersecting) return;
     const v = $('video', vband);
-    $$('source', v).forEach((s) => { s.src = s.dataset.src; });
+    $$('source', v).forEach((s) => { s.src = small ? s.dataset.src.replace(/(\.\w+)$/, '-sm$1') : s.dataset.src; });
     v.load();
     v.play().catch(() => {});
     vio.disconnect();

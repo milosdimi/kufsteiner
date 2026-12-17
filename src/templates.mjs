@@ -215,7 +215,7 @@ function footer(lang) {
 <span>${icon('clock')}<span>${t.hoursShort}</span></span>
 </address></div>
 </div>
-<div class="wrap ftr__bottom"><span>© ${SITE.founded}–${y} ${SITE.name} ${t.rights}</span><span>MB ${SITE.mb} · PIB ${SITE.pib}</span></div>
+<div class="wrap ftr__bottom"><span>© ${SITE.founded}–${y} ${SITE.name} ${t.rights}</span><span>MB ${SITE.mb} · PIB ${SITE.pib}</span><span class="ftr__credit">${t.credit} <a href="https://dimit.at" target="_blank" rel="noopener">dimit</a></span></div>
 </footer>`;
 }
 

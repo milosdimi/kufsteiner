@@ -63,6 +63,8 @@ copy('src/assets/img/video-poster.jpg', 'assets/img/video-poster.jpg');
 await sharp('src/assets/img/video-poster.jpg').webp({ quality: 70 }).toFile(path.join(DIST, 'assets/img/video-poster.webp'));
 copy('src/assets/video/hero.webm', 'assets/video/hero.webm');
 copy('src/assets/video/hero.mp4', 'assets/video/hero.mp4');
+copy('src/assets/video/hero-sm.webm', 'assets/video/hero-sm.webm');
+copy('src/assets/video/hero-sm.mp4', 'assets/video/hero-sm.mp4');
 
 // ---------------------------------------------------------------------------
 // 2) Schriften lokal (kein Google Fonts)

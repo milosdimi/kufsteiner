@@ -96,7 +96,11 @@ Lokal vor dem Push: `npm test` (build + check).
 - [x] Alte Dateien im Repo gelöscht (Root-HTML, de/, en/, css/, js/, robots.txt, sitemap.xml)
 - [x] Alte Dateien auf dem Server gelöscht (css/, js/, img/, alte *.html im Root + de/ + en/) – Weiterleitungen laufen weiter über .htaccess
 - [ ] Optional: Leistungs-Karten-Bilder kleiner ausliefern (PageSpeed-Hinweis ~46 KB)
-- [ ] Formspree-Formular deaktivieren (wird nicht mehr benutzt)
+- [x] Formspree-Formular gelöscht
+- [x] Footer-Credit „Izrada sajta / Webdesign / Website by dimit" → dimit.at
+- [x] Kontrast-Design: dunkle Hero-/Seiten-Hero-Bereiche, „Warum wir" dunkel, getönter Seitenhintergrund, Punkt-Texturen
+- Entschieden: kein Hell/Dunkel-Schalter (Header zu voll, kaum Nutzen)
+- [ ] Genaue Geo-Koordinaten (Google Maps Rechtsklick) in `src/content/site.mjs` eintragen
 
 ## Danach (Wachstum)
 
