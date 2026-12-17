@@ -100,7 +100,7 @@ Lokal vor dem Push: `npm test` (build + check).
 - [x] Footer-Credit „Izrada sajta / Webdesign / Website by dimit" → dimit.at
 - [x] Kontrast-Design: dunkle Hero-/Seiten-Hero-Bereiche, „Warum wir" dunkel, getönter Seitenhintergrund, Punkt-Texturen
 - Entschieden: kein Hell/Dunkel-Schalter (Header zu voll, kaum Nutzen)
-- [ ] Genaue Geo-Koordinaten (Google Maps Rechtsklick) in `src/content/site.mjs` eintragen
+- [x] Genaue Geo-Koordinaten (43.57337, 21.33411) + Google-Maps-Embed des Firmeneintrags je Sprache (sr-Latn / de / en)
 
 ## Danach (Wachstum)
 

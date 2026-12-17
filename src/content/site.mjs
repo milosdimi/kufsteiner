@@ -15,9 +15,13 @@ export const SITE = {
   whatsapp: '38166269269',
   viber: '+38166269269',
   address: { street: 'Fransa De Perea 18', zip: '37000', city: 'Kruševac', country: 'RS', region: 'Rasinski okrug' },
-  geo: { lat: 43.5833, lng: 21.3333 }, // TODO: genaue Koordinaten aus Google Maps (Rechtsklick auf Pin)
+  geo: { lat: 43.57337, lng: 21.33411 }, // aus dem Google-Maps-Embed von „Kufsteiner D.O.O"
   maps: 'https://maps.app.goo.gl/fcvZ81ozBefVkur66',
-  mapsEmbed: 'https://www.google.com/maps?q=Fransa+De+Perea+18,+37000+Kru%C5%A1evac&output=embed',
+  // Google-Maps-Embed des Firmeneintrags, Sprache/Region je Seite (sr/rs, de/at, en/us)
+  mapsEmbed: (lang) => {
+    const [hl, gl] = { sr: ['sr-Latn', 'rs'], de: ['de', 'at'], en: ['en', 'us'] }[lang];
+    return `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d9560.032857845188!2d21.33411104581009!3d43.57337126811484!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x20eb0d9a643d17fb%3A0x965a24e073220647!2sKufsteiner%20D.O.O!5e1!3m2!1s${hl}!2s${gl}!4v1797547267074!5m2!1s${hl}!2s${gl}`;
+  },
   hours: { days: ['Mo', 'Tu', 'We', 'Th', 'Fr'], opens: '08:00', closes: '17:00' },
   social: {
     facebook: 'https://www.facebook.com/profile.php?id=61585206233293',

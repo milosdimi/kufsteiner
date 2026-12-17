@@ -275,7 +275,7 @@ function contactCards(lang) {
 
 function mapBox(lang) {
   const t = UI[lang];
-  return `<div class="map" data-map="${SITE.mapsEmbed}" data-reveal>
+  return `<div class="map" data-map="${esc(SITE.mapsEmbed(lang))}" data-reveal>
 <div class="map__ph">${icon('map-pinned', 'i--xl')}<p><strong>${SITE.address.street}, ${SITE.address.zip} ${SITE.address.city}</strong></p><p class="small">${t.mapConsent}</p>
 <div class="map__btns"><button class="btn btn--primary btn--sm" type="button" data-map-load>${t.mapLoad}</button><a class="btn btn--ghost btn--sm" href="${SITE.maps}" target="_blank" rel="noopener">${t.mapOpen} ${icon('external-link', 'i--sm')}</a></div></div></div>`;
 }
