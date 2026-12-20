@@ -369,7 +369,7 @@ export function homePage(lang) {
 <div class="hero__media">
 ${picture('about-2', h.eyebrow, { sizes: '(min-width: 1000px) 540px, 92vw', eager: true, cls: 'hero__img' })}
 <div class="float float--a"><img src="/assets/brand/logo-icon.svg" width="40" height="40" alt=""><span><strong>${h.badge[0]}</strong> ${h.badge[1]}</span></div>
-<div class="float float--b">${icon('sparkles')}<span><strong>60 s</strong> ${t.cta.toLowerCase()}</span></div>
+<div class="float float--b">${icon('sparkles')}<span><strong>60 s</strong> ${lang === 'de' ? t.cta : t.cta.toLowerCase()}</span></div>
 </div>
 </div>
 </section>
@@ -461,7 +461,7 @@ ${section('', `<div class="wrap detail">
 
 ${quoteSection(lang, HOME[lang].quoteEyebrow, { preselect: s.key })}
 
-${section('sec--faq', `<div class="wrap wrap--narrow">${head(t.questions, esc(d.nav) + ' – ' + t.questions.toLowerCase())}${faqList(d.faq, 1)}</div>`)}
+${section('sec--faq', `<div class="wrap wrap--narrow">${head(t.questions, esc(d.nav) + ' – ' + (lang === 'de' ? t.questions : t.questions.toLowerCase()))}${faqList(d.faq, 1)}</div>`)}
 
 ${section('', `<div class="wrap">${head(t.nav.services, t.related)}<div class="scards scards--3">${related.map((r) => serviceCard(r, lang, true)).join('')}</div></div>`)}
 `;

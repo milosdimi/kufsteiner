@@ -553,3 +553,15 @@ a:hover .link .i, .link:hover .i { transform: translateX(4px); }
 @media print {
   .hdr, .mbar, .ftr, .vband, .quote, .hero__bg { display: none !important; }
 }
+
+/* Formular am Handy: letzter Schritt war breiter als der Bildschirm → Knöpfe untereinander */
+.quote-wrap > * { min-width: 0; }
+@media (max-width: 480px) {
+  .qf__nav:has([data-submit]) { flex-direction: column-reverse; align-items: stretch; }
+  .qf__nav:has([data-submit]) .btn { width: 100%; justify-content: center; }
+}
+.tile { min-width: 0; }
+.tile__label { min-width: 0; max-width: 100%; hyphens: auto; overflow-wrap: anywhere; }
+@media (max-width: 400px) { .tile__label { font-size: .84rem; } .tile { padding-inline: .4rem; } }
+@media (max-width: 340px) { .h1, .h2, .h3 { hyphens: auto; overflow-wrap: anywhere; } .lead, .small { overflow-wrap: anywhere; } }
+@media (max-width: 350px) { .qf__nav { gap: .5rem; } .qf__nav .btn { padding-inline: 1rem; } }

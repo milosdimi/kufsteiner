@@ -6,6 +6,8 @@ const shot = (name) => OUT ? page.screenshot({ path: OUT + '/' + name }) : null;
 const browser = await puppeteer.launch({ executablePath: EDGE, headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 390, height: 844, isMobile: true, deviceScaleFactor: 2 });
+// Ohne sanftes Scrollen, sonst klickt der Test während der Bewegung daneben
+await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -22,7 +24,7 @@ await new Promise((r) => setTimeout(r, 600));
 await page.click('label.tile:has(input[value="l"])');
 await new Promise((r) => setTimeout(r, 600));
 await page.click('label.tile:has(input[value="week"])');
-await new Promise((r) => setTimeout(r, 700));
+await new Promise((r) => setTimeout(r, 1500)); // sanftes Scrollen abwarten
 await shot('f5.png');
 // leer absenden → Fehler
 await page.click('[data-submit]');
@@ -37,3 +39,4 @@ await new Promise((r) => setTimeout(r, 1200));
 await shot('f6.png');
 console.log(JSON.stringify({ preselected: pre, emptyError: err1, errors }));
 await browser.close();
+if (!pre || !err1 || errors.length) process.exit(1);
