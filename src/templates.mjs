@@ -71,7 +71,8 @@ function orgSchema(lang) {
     areaServed: SITE.areas.map((a) => ({ '@type': 'City', name: a })).concat([{ '@type': 'Country', name: 'Serbia' }]),
     sameAs: [SITE.social.facebook, SITE.social.instagram, SITE.maps],
     contactPoint: [{ '@type': 'ContactPoint', telephone: SITE.phoneIntl, contactType: 'customer service', availableLanguage: ['Serbian', 'German', 'English'], areaServed: 'RS' }],
-    parentOrganization: { '@type': 'Organization', name: SITE.at.name, address: { '@type': 'PostalAddress', streetAddress: SITE.at.street, postalCode: SITE.at.zip, addressLocality: SITE.at.city, addressCountry: 'AT' } },
+    employee: { '@type': 'Person', name: SITE.at.ceo, jobTitle: { sr: 'Direktor', de: 'Geschäftsführung', en: 'Managing Director' }[lang] }, // Geschäftsführung beider Firmen
+    parentOrganization: { '@type': 'Organization', '@id': SITE.at.url + '/#business', name: SITE.at.name, url: SITE.at.url + '/', address: { '@type': 'PostalAddress', streetAddress: SITE.at.street, postalCode: SITE.at.zip, addressLocality: SITE.at.city, addressCountry: 'AT' } },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: UI[lang].nav.services,

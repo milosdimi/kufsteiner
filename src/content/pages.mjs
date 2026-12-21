@@ -246,9 +246,9 @@ const atBlock = {
 <ul><li>Legal form: limited liability company (GmbH)</li><li>Company register no.: ${A.fn}, ${A.court}</li><li>VAT ID: ${A.uid}</li><li>Managing director: ${A.ceo}</li><li>Business: cleaning of monuments, facades and buildings</li><li>Member: Tyrolean Chamber of Commerce (Wirtschaftskammer Tirol)</li><li>Supervisory authority: Bezirkshauptmannschaft Kufstein</li><li>Trade regulations: Gewerbeordnung 1994 (GewO), <a href="https://www.ris.bka.gv.at" rel="noopener" target="_blank">www.ris.bka.gv.at</a></li></ul>`,
 };
 const rsBlock = (l) => {
-  const c = { sr: ['Republika Srbija', 'Matični broj', 'PIB', 'Pravna forma: društvo sa ograničenom odgovornošću (d.o.o.)'], de: ['Republik Serbien', 'Registernummer (Matični broj)', 'Steuernummer (PIB)', 'Rechtsform: Gesellschaft mit beschränkter Haftung (d.o.o.)'], en: ['Republic of Serbia', 'Registration no. (Matični broj)', 'Tax ID (PIB)', 'Legal form: limited liability company (d.o.o.)'] }[l];
+  const c = { sr: ['Republika Srbija', 'Matični broj', 'PIB', 'Pravna forma: društvo sa ograničenom odgovornošću (d.o.o.)', 'Direktor'], de: ['Republik Serbien', 'Registernummer (Matični broj)', 'Steuernummer (PIB)', 'Rechtsform: Gesellschaft mit beschränkter Haftung (d.o.o.)', 'Geschäftsführerin'], en: ['Republic of Serbia', 'Registration no. (Matični broj)', 'Tax ID (PIB)', 'Legal form: limited liability company (d.o.o.)', 'Managing director'] }[l];
   return `<p><strong>${SITE.legalName}</strong><br>${SITE.address.street}, ${SITE.address.zip} ${SITE.address.city}, ${c[0]}<br>Tel: <a href="tel:${SITE.phone}">${SITE.phoneIntl}</a> · E-mail: <a href="mailto:${SITE.email}">${SITE.email}</a></p>
-<ul><li>${c[3]}</li><li>${c[1]}: ${SITE.mb}</li><li>${c[2]}: ${SITE.pib}</li></ul>`;
+<ul><li>${c[3]}</li><li>${c[1]}: ${SITE.mb}</li><li>${c[2]}: ${SITE.pib}</li><li>${c[4]}: ${A.ceo}</li></ul>`;
 };
 
 export const IMPRINT = {

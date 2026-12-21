@@ -32,6 +32,7 @@ export const SITE = {
   pib: '108239139',
   indexnow: '9c2a167c93af53811f5af3901b52dcdc', // IndexNow-Schlüssel (öffentlich, Datei /<key>.txt)
   at: {
+    url: 'https://kufsteiner-gebaeudereinigung.at', // Muttergesellschaft
     name: 'Kufsteiner Denkmal-, Fassaden- und Gebäudereinigung GmbH',
     street: 'Kaiserjägerstraße 26', zip: '6330', city: 'Kufstein', country: 'AT',
     phone: '+43 5372 65586', email: 'Veselinovic@kufnet.at',

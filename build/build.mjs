@@ -245,7 +245,8 @@ ${FAQ.en.items.map(([q, a]) => `- **${md(q)}** ${md(a)}`).join('\n')}
 ## Company facts
 - Legal name: ${SITE.legalName}
 - Registration no. (MB): ${SITE.mb}, Tax ID (PIB): ${SITE.pib}
-- Austrian parent company: ${SITE.at.name}, ${SITE.at.street}, ${SITE.at.zip} ${SITE.at.city}
+- Austrian parent company: ${SITE.at.name}, ${SITE.at.street}, ${SITE.at.zip} ${SITE.at.city}, ${SITE.at.url}
+- Managing director of both companies: ${SITE.at.ceo}
 `);
 
 const FULL = {

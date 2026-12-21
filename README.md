@@ -84,7 +84,7 @@ img/                Originalbilder für den Build
 
 ## Verwandtes Projekt
 
-Auf derselben Grundlage läuft die Website des österreichischen Schwesterunternehmens: [kufsteiner-at](https://github.com/milosdimi/kufsteiner-at), online unter [kufsteiner-gebaeudereinigung.at](https://kufsteiner-gebaeudereinigung.at).
+Auf derselben Grundlage läuft die Website der österreichischen Muttergesellschaft: [kufsteiner-at](https://github.com/milosdimi/kufsteiner-at), online unter [kufsteiner-gebaeudereinigung.at](https://kufsteiner-gebaeudereinigung.at).
 
 ## Rechte
 
