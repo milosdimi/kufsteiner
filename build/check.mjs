@@ -73,7 +73,7 @@ for (const file of htmlFiles) {
 }
 
 // Pflichtdateien
-for (const f of ['robots.txt', 'sitemap.xml', 'llms.txt', '.htaccess', 'mailer.php', 'site.webmanifest', 'favicon.ico', '404.html', 'assets/icons.svg']) {
+for (const f of ['robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt', '.htaccess', 'mailer.php', 'site.webmanifest', 'favicon.ico', '404.html', 'assets/icons.svg']) {
   if (!fs.existsSync(path.join(DIST, f))) fail(f, 'Datei fehlt');
 }
 // Sitemap-URLs müssen existieren

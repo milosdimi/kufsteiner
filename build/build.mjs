@@ -3,13 +3,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execSync } from 'node:child_process';
 import sharp from 'sharp';
 import * as esbuild from 'esbuild';
 import { transform as cssTransform } from 'lightningcss';
 
 import { SITE, LANGS, LANG_META, ROUTES, REDIRECTS, UI } from '../src/content/site.mjs';
 import { SERVICES } from '../src/content/services.mjs';
-import { HOME, IMPRINT, PRIVACY } from '../src/content/pages.mjs';
+import { HOME, FAQ, IMPRINT, PRIVACY } from '../src/content/pages.mjs';
 import * as T from '../src/templates.mjs';
 
 const DIST = 'dist';
@@ -59,6 +60,12 @@ await Promise.all(Object.entries(IMG_SOURCES).map(async ([name, src]) => {
   imageMeta[name] = { w: meta.width, h: meta.height, widths };
 }));
 T.setImages(imageMeta);
+
+// Datum der letzten Inhaltsänderung (Git) für lastmod/dateModified
+const today = new Date().toISOString().slice(0, 10);
+let modified = today;
+try { modified = execSync('git log -1 --format=%cs -- src img build', { encoding: 'utf8' }).trim() || today; } catch { /* kein Git */ }
+T.setModified(modified);
 copy('src/assets/img/video-poster.jpg', 'assets/img/video-poster.jpg');
 await sharp('src/assets/img/video-poster.jpg').webp({ quality: 70 }).toFile(path.join(DIST, 'assets/img/video-poster.webp'));
 copy('src/assets/video/hero.webm', 'assets/video/hero.webm');
@@ -103,7 +110,9 @@ function emit(lang, page, alternates, out, extra = {}) {
   const html = finalize(T.layout({ lang, page, alternates, ...out, ...extra }));
   const file = alternates[lang].endsWith('/') ? alternates[lang] + 'index.html' : alternates[lang];
   write(file, html);
-  if (!extra.noindex) pages.push({ path: alternates[lang], alternates, lang });
+  // Bilder der Seite für die Bild-Sitemap (max. 6, als 1200er-JPG)
+  const imgs = [...new Set([...html.matchAll(/\/assets\/img\/([\w-]+?)-\d+\.(?:webp|avif)/g)].map((m) => m[1]))].filter((n) => imageMeta[n]).slice(0, 6);
+  if (!extra.noindex) pages.push({ path: alternates[lang], alternates, lang, imgs });
 }
 const alt = (page) => Object.fromEntries(LANGS.map((l) => [l, T.url(page, l)]));
 
@@ -189,41 +198,26 @@ for (const lang of LANGS) {
 // ---------------------------------------------------------------------------
 // 7) sitemap.xml (mit hreflang), robots.txt, llms.txt, .htaccess
 // ---------------------------------------------------------------------------
-const today = new Date().toISOString().slice(0, 10);
 const prio = (p) => (p === '/' || p === '/de/' || p === '/en/') ? '1.0' : /impres|imprint|privacy|datenschutz|privatnosti/.test(p) ? '0.3' : '0.8';
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${pages.map((p) => `<url><loc>${T.abs(p.path)}</loc><lastmod>${today}</lastmod><priority>${prio(p.path)}</priority>
-${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${LANG_META[l].hreflang}" href="${T.abs(p.alternates[l])}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${T.abs(p.alternates.sr)}"/></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${pages.map((p) => `<url><loc>${T.abs(p.path)}</loc><lastmod>${modified}</lastmod><priority>${prio(p.path)}</priority>
+${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${LANG_META[l].hreflang}" href="${T.abs(p.alternates[l])}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${T.abs(p.alternates.sr)}"/>${p.imgs.map((n) => `<image:image><image:loc>${T.abs(`/assets/img/${n}-1200.jpg`)}</image:loc></image:image>`).join('')}</url>`).join('\n')}
 </urlset>
 `);
 
-write('robots.txt', `User-agent: *
+const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'Bingbot', 'DuckAssistBot', 'MistralAI-User', 'CCBot', 'Amazonbot', 'meta-externalagent'];
+write('robots.txt', `# Suchmaschinen und KI-Suchmaschinen sind ausdrücklich erlaubt (SEO + GEO)
+User-agent: *
+${AI_BOTS.map((b) => `User-agent: ${b}`).join('\n')}
 Allow: /
 Disallow: /mailer.php
-
-# KI-Suchmaschinen ausdrücklich erlaubt (GEO)
-User-agent: GPTBot
-Allow: /
-User-agent: OAI-SearchBot
-Allow: /
-User-agent: ChatGPT-User
-Allow: /
-User-agent: ClaudeBot
-Allow: /
-User-agent: Claude-SearchBot
-Allow: /
-User-agent: PerplexityBot
-Allow: /
-User-agent: Google-Extended
-Allow: /
-User-agent: Applebot-Extended
-Allow: /
 
 Sitemap: ${SITE.url}/sitemap.xml
 `);
 
-// llms.txt – kompakte Zusammenfassung für KI-Systeme
+// llms.txt – kompakte Zusammenfassung für KI-Systeme, llms-full.txt – alle Inhalte als Text
+const md = (x) => String(x).replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g, '[$2]($1)').replace(/<[^>]+>/g, '');
 write('llms.txt', `# ${SITE.name} – Cleaning company in Kruševac, Serbia
 
 > Family-run professional cleaning company (čišćenje objekata) in Kruševac, Serbia, with Austrian roots (Kufsteiner GmbH, Kufstein, Tyrol, cleaning facades and buildings since ${SITE.founded}). Serves Kruševac and the Rasina District (${SITE.areas.join(', ')}); larger projects across Serbia. Languages: Serbian, German, English. Free quotes, EU equipment and cleaning products.
@@ -243,12 +237,61 @@ ${SERVICES.map((s) => `- [${s.en.name}](${SITE.url}${T.url('service', 'en', s.sl
 - [About us](${SITE.url}${ROUTES.about.en})
 - [FAQ](${SITE.url}${ROUTES.faq.en})
 - [Contact](${SITE.url}${ROUTES.contact.en})
+- [Full content as text (llms-full.txt)](${SITE.url}/llms-full.txt)
+
+## FAQ
+${FAQ.en.items.map(([q, a]) => `- **${md(q)}** ${md(a)}`).join('\n')}
 
 ## Company facts
 - Legal name: ${SITE.legalName}
 - Registration no. (MB): ${SITE.mb}, Tax ID (PIB): ${SITE.pib}
 - Austrian parent company: ${SITE.at.name}, ${SITE.at.street}, ${SITE.at.zip} ${SITE.at.city}
 `);
+
+const FULL = {
+  sr: ['Usluge (srpski)', 'Obuhvata', 'Prednosti', 'Idealno za', 'Česta pitanja'],
+  de: ['Leistungen (Deutsch)', 'Leistungen', 'Vorteile', 'Ideal für', 'Häufige Fragen'],
+  en: ['Services (English)', 'Included', 'Benefits', 'Ideal for', 'FAQ'],
+};
+const list = (a) => a.map((x) => `- ${md(x)}`).join('\n');
+const qa = (a) => a.map(([q, x]) => `- **${md(q)}** ${md(x)}`).join('\n');
+const fullLang = (l) => `## ${FULL[l][0]}
+
+${md(HOME[l].lead)}
+
+${SERVICES.map((s) => `### ${s[l].name}
+${SITE.url}${T.url('service', l, s.slug[l])}
+
+${md(s[l].intro)}
+
+**${FULL[l][1]}:**
+${list(s[l].includes)}
+
+**${FULL[l][2]}:**
+${list(s[l].benefits)}
+
+**${FULL[l][3]}:** ${md(s[l].ideal)}
+
+**${FULL[l][4]}:**
+${qa(s[l].faq)}
+`).join('\n')}
+### ${FULL[l][4]}
+${qa(FAQ[l].items)}
+`;
+write('llms-full.txt', `# ${SITE.name} – full content (srpski / Deutsch / English)
+
+> Short version: ${SITE.url}/llms.txt
+
+- Legal name: ${SITE.legalName}
+- Phone / WhatsApp / Viber: ${SITE.phoneIntl}
+- Email: ${SITE.email}
+- Address: ${SITE.address.street}, ${SITE.address.zip} ${SITE.address.city}, Serbia
+- Service area: ${SITE.areas.join(', ')}
+
+${LANGS.map(fullLang).join('\n')}`);
+
+// IndexNow: Schlüsseldatei, damit Bing & Co. neue Inhalte sofort erfahren (Ping im Deploy-Workflow)
+write(`${SITE.indexnow}.txt`, SITE.indexnow);
 
 const redirects = Object.entries(REDIRECTS).map(([from, to]) => `RewriteRule ^${from.slice(1).replace(/\./g, '\\.')}$ ${to} [R=301,L]`).join('\n');
 write('.htaccess', fs.readFileSync('src/htaccess.txt', 'utf8').replace('# {{REDIRECTS}}', redirects));

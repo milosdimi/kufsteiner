@@ -31,6 +31,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # für lastmod aus der Git-Historie
 
       - uses: actions/setup-node@v4
         with:
@@ -98,3 +100,12 @@ jobs:
             **/.git*
             **/.git*/**
             **/cgi-bin/**
+
+      - name: IndexNow (Bing, Yandex, Seznam …) über neue Inhalte informieren
+        continue-on-error: true
+        run: |
+          KEY=$(ls dist | grep -E '^[0-9a-f]{32}\.txt$' | head -1 | sed 's/\.txt$//')
+          [ -n "$KEY" ] || { echo "Kein IndexNow-Schlüssel"; exit 0; }
+          URLS=$(grep -o '<loc>[^<]*' dist/sitemap.xml | sed 's/<loc>//' | jq -R . | jq -s .)
+          jq -n --arg k "$KEY" --argjson u "$URLS" '{host:"kufsteiner.rs",key:$k,keyLocation:("https://kufsteiner.rs/"+$k+".txt"),urlList:$u}' \
+            | curl -sS -o /dev/null -w "IndexNow HTTP %{http_code}\n" -X POST -H 'Content-Type: application/json; charset=utf-8' --data-binary @- https://api.indexnow.org/indexnow

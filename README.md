@@ -53,7 +53,8 @@ Alternativ geht die fertige Anfrage per WhatsApp raus.
 | **Frontend** | HTML, CSS und Vanilla JavaScript, gebündelt mit esbuild und Lightning CSS |
 | **Bilder** | AVIF und WebP in mehreren Größen, erzeugt mit sharp |
 | **Formular** | Eigener PHP-Mailer mit signiertem Zeit-Token, Honeypot, Rate-Limit und Bestätigung in der Sprache des Kunden |
-| **SEO** | JSON-LD (LocalBusiness, Service, FAQ, Breadcrumbs), Sitemap mit hreflang, `llms.txt` für KI-Suchen |
+| **SEO** | JSON-LD (LocalBusiness, Service, FAQ, Breadcrumbs), hreflang, Bild-Sitemap, IndexNow |
+| **KI-Suche** | `llms.txt` und `llms-full.txt` mit allen Inhalten als Text |
 | **Tests** | Prüfung von Links, Bildern, SEO-Tags und Schema, dazu ein Formular-Test im echten Browser |
 | **Deployment** | GitHub Actions, Upload per FTPS. Schlägt ein Test fehl, bleibt die alte Version online |
 

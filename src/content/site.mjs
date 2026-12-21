@@ -30,6 +30,7 @@ export const SITE = {
   areas: ['Kruševac', 'Trstenik', 'Aleksandrovac', 'Brus', 'Varvarin', 'Ćićevac'],
   mb: '20958812',
   pib: '108239139',
+  indexnow: '9c2a167c93af53811f5af3901b52dcdc', // IndexNow-Schlüssel (öffentlich, Datei /<key>.txt)
   at: {
     name: 'Kufsteiner Denkmal-, Fassaden- und Gebäudereinigung GmbH',
     street: 'Kaiserjägerstraße 26', zip: '6330', city: 'Kufstein', country: 'AT',
